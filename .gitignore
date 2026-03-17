@@ -1,0 +1,32 @@
+## [Visual Studio]
+.vs/
+[Bb]in/
+[Oo]bj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+## [Core]
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+## [ASPNET Core]
+appsettings.Development.json
+
+## [User Secret]
+secrets.json
+
+## [Logs]
+*.log
+
+## [Temporary]
+*.tmp
+*.bak
+dump_queue.js
+trace_queue.js
+check_karan.js
+exhaustive_staff_probe_v2.js
+queue_full.json
+remove_comments.js

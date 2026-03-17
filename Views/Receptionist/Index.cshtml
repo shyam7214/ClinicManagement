@@ -1,0 +1,79 @@
+@model List<Fronthend.Models.QueueModel>
+@{
+    ViewData["Title"] = "Receptionist Dashboard";
+    Layout = "_DashboardLayout";
+    ViewData["Role"] = "RECEPTIONIST";
+    ViewData["ActiveNav"] = "Dashboard";
+}
+
+@if (ViewBag.Success != null)
+{
+    <div class="alert-success">@ViewBag.Success</div>
+}
+@if (ViewBag.Error != null)
+{
+    <div class="alert-error">@ViewBag.Error</div>
+}
+
+<div class="card">
+    <h3>Clinic Queue Management</h3>
+    @if (Model != null && Model.Any())
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th>Token</th>
+                    <th>Patient</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td><strong>#@item.TokenNumber</strong></td>
+                        <td>@item.PatientName</td>
+                        <td><span class="status-badge status-@(item.Status?.ToLower())">@item.Status</span></td>
+                        <td>
+                            <div style="display: flex; gap: 0.5rem;">
+                                @if (item.Status?.ToLower() == "waiting" || item.Status?.ToLower() == "queued")
+                                {
+                                    <form asp-action="UpdateStatus" method="post">
+                                        <input type="hidden" name="id" value="@item.Id" />
+                                        <input type="hidden" name="status" value="in-progress" />
+                                        <button type="submit" class="btn-sm" style="background: #fbbf24; color: #000;">Check In</button>
+                                    </form>
+                                }
+                                @if (item.Status?.ToLower() == "in-progress" || item.Status?.ToLower() == "in_progress")
+                                {
+                                    <form asp-action="UpdateStatus" method="post">
+                                        <input type="hidden" name="id" value="@item.Id" />
+                                        <input type="hidden" name="status" value="done" />
+                                        <button type="submit" class="btn-sm" style="background: #10b981;">Complete</button>
+                                    </form>
+                                }
+                                @if (item.Status?.ToLower() != "done" && item.Status?.ToLower() != "skipped")
+                                {
+                                    <form asp-action="UpdateStatus" method="post">
+                                        <input type="hidden" name="id" value="@item.Id" />
+                                        <input type="hidden" name="status" value="skipped" />
+                                        <button type="submit" class="btn-sm" style="background: #64748b;">Skip</button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else { <p>No patients in queue.</p> }
+</div>
+
+<style>
+    .btn-sm {
+        padding: 0.4rem 0.8rem;
+        font-size: 0.85rem;
+    }
+</style>

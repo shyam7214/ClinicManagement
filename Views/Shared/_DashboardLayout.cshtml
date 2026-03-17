@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Clinic Management</title>
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <div id="toast" class="toast"></div>
+
+    <div id="app">
+        <div class="dashboard-layout">
+            <div class="sidebar glass-panel">
+                <h3>Menu</h3>
+                <div id="nav-container">
+                    @{
+                        var role = ViewData["Role"]?.ToString()?.ToLower();
+                        var activeNav = ViewData["ActiveNav"]?.ToString();
+
+                        if (role == "admin")
+                        {
+                            <a href="/Admin" class="nav-item @(activeNav == "Clinic Info" ? "active" : "")">Clinic Info</a>
+                            <a href="/Admin/Users" class="nav-item @(activeNav == "Manage Users" ? "active" : "")">Manage Users</a>
+                        }
+                        else if (role == "doctor")
+                        {
+                            <a href="/Doctor" class="nav-item @(activeNav == "Active Queue" ? "active" : "")">Active Queue</a>
+                        }
+                        else if (role == "receptionist")
+                        {
+                            <a href="/Receptionist" class="nav-item @(activeNav == "Clinic Queue" ? "active" : "")">Clinic Queue</a>
+                        }
+                        else if (role == "patient")
+                        {
+                            <a href="/Patient" class="nav-item @(activeNav == "Dashboard" ? "active" : "")">My Dashboard</a>
+                        }
+                    }
+                </div>
+                <a href="/Home/Logout" style="margin-top: auto;">
+                    <button style="background: #ef4444;">Logout</button>
+                </a>
+            </div>
+            <div class="content-area glass-panel">
+                <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); padding-bottom: 1rem; margin-bottom: 1.5rem;">
+                    <h2>@ViewData["ActiveNav"]</h2>
+                    <span class="role-header-badge">@ViewData["Role"]</span>
+                </div>
+                <div id="main-content">
+                    @RenderBody()
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

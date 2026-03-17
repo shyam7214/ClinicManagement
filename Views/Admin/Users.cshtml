@@ -1,0 +1,82 @@
+@model Fronthend.Models.UsersPageModel
+@{
+    ViewData["Title"] = "Admin - Manage Users";
+    Layout = "_DashboardLayout";
+    ViewData["Role"] = "ADMIN";
+    ViewData["ActiveNav"] = "Manage Users";
+}
+
+@if (!string.IsNullOrEmpty(Model.SuccessMessage))
+{
+    <div class="alert-success">@Model.SuccessMessage</div>
+}
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert-error">@Model.ErrorMessage</div>
+}
+
+<div class="card" style="margin-bottom: 2rem;">
+    <h3>Create New User</h3>
+    <form asp-action="CreateUser" asp-controller="Admin" method="post" class="form-grid">
+        <div class="input-group">
+            <label>Name</label>
+            <input name="Name" type="text" placeholder="Full Name" required />
+        </div>
+        <div class="input-group">
+            <label>Email</label>
+            <input name="Email" type="email" placeholder="Email" required />
+        </div>
+        <div class="input-group">
+            <label>Password</label>
+            <input name="Password" type="password" placeholder="Password (min 6 chars)" required minlength="6" />
+        </div>
+        <div class="input-group">
+            <label>Phone</label>
+            <input name="Phone" type="tel" placeholder="Phone Number" required />
+        </div>
+        <div class="input-group">
+            <label>Role</label>
+            <select name="Role" required class="styled-select">
+                <option value="" disabled selected>Select Role</option>
+                <option value="doctor">Doctor</option>
+                <option value="receptionist">Receptionist</option>
+                <option value="patient">Patient</option>
+            </select>
+        </div>
+        <div class="input-group" style="grid-column: span 2;">
+            <button type="submit">Create User</button>
+        </div>
+    </form>
+</div>
+
+<div class="card" style="overflow-x: auto;">
+    <h3>Existing Users</h3>
+    @if (Model.Users.Any())
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Role</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model.Users)
+                {
+                    <tr>
+                        <td>@user.Id</td>
+                        <td>@user.Name</td>
+                        <td>@user.Email</td>
+                        <td><span class="role-badge role-@user.Role.ToLower()">@user.Role</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else
+    {
+        <p>No users found.</p>
+    }
+</div>

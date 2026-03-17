@@ -1,0 +1,141 @@
+@model List<Fronthend.Models.QueueModel>
+@{
+    ViewData["Title"] = "Doctor Dashboard";
+    Layout = "_DashboardLayout";
+    ViewData["Role"] = "DOCTOR";
+    ViewData["ActiveNav"] = "Dashboard";
+}
+
+@if (ViewBag.Success != null)
+{
+    <div class="alert-success">@ViewBag.Success</div>
+}
+@if (ViewBag.Error != null)
+{
+    <div class="alert-error">@ViewBag.Error</div>
+}
+
+<div class="card">
+    <h3>Patient Queue</h3>
+    @if (Model != null && Model.Any())
+    {
+        <table>
+            <thead>
+                <tr>
+                    <th>Token</th>
+                    <th>Patient Name</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td><strong>#@item.TokenNumber</strong></td>
+                        <td>@item.PatientName</td>
+                        <td><span class="status-badge status-@(item.Status?.ToLower())">@item.Status</span></td>
+                        <td>
+                            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 0.5rem;">
+                                @if (item.Status?.ToLower() != "in-progress" && item.Status?.ToLower() != "done")
+                                {
+                                    <form asp-action="UpdateStatus" method="post" style="display:inline;">
+                                        <input type="hidden" name="id" value="@item.Id" />
+                                        <input type="hidden" name="status" value="in-progress" />
+                                        <button type="submit" class="btn-sm" style="background: #fbbf24; color: black;">Start Session</button>
+                                    </form>
+                                }
+                                @if (item.Status?.ToLower() == "in-progress")
+                                {
+                                    <form asp-action="UpdateStatus" method="post" style="display:inline;">
+                                        <input type="hidden" name="id" value="@item.Id" />
+                                        <input type="hidden" name="status" value="done" />
+                                        <button type="submit" class="btn-sm" style="background: #10b981;">Complete</button>
+                                    </form>
+                                }
+                            </div>
+                            <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                                <button onclick="toggleForm('pres-@item.AppointmentId')" class="btn-sm">Add Prescription</button>
+                                <button onclick="toggleForm('rep-@item.AppointmentId')" class="btn-sm" style="background: #818cf8;">Add Report</button>
+                            </div>
+
+                            
+                            <div id="pres-@item.AppointmentId" class="record-form" style="display: none; margin-top: 1rem; border-top: 1px solid #334155; padding-top: 1rem;">
+                                <h4>Add Prescription for @item.PatientName</h4>
+                                <form asp-action="AddPrescription" method="post" class="form-grid">
+                                    <input type="hidden" name="appointmentId" value="@item.AppointmentId" />
+                                    <div class="input-group">
+                                        <label>Medicine Name</label>
+                                        <input name="medicineName" required placeholder="e.g. Paracetamol" />
+                                    </div>
+                                    <div class="input-group">
+                                        <label>Dosage</label>
+                                        <input name="dosage" required placeholder="e.g. 500mg" />
+                                    </div>
+                                    <div class="input-group">
+                                        <label>Duration</label>
+                                        <input name="duration" required placeholder="e.g. 5 days" />
+                                    </div>
+                                    <div class="input-group">
+                                        <label>Notes</label>
+                                        <input name="notes" placeholder="e.g. After food" />
+                                    </div>
+                                    <div class="input-group" style="grid-column: span 2;">
+                                        <button type="submit">Publish Prescription</button>
+                                    </div>
+                                </form>
+                            </div>
+
+                            
+                            <div id="rep-@item.AppointmentId" class="record-form" style="display: none; margin-top: 1rem; border-top: 1px solid #334155; padding-top: 1rem;">
+                                <h4>Medical Report for @item.PatientName</h4>
+                                <form asp-action="AddReport" method="post" class="form-grid">
+                                    <input type="hidden" name="appointmentId" value="@item.AppointmentId" />
+                                    <div class="input-group">
+                                        <label>Diagnosis</label>
+                                        <input name="diagnosis" required placeholder="e.g. Viral Fever" />
+                                    </div>
+                                    <div class="input-group">
+                                        <label>Recommended Test</label>
+                                        <input name="testRecommended" placeholder="e.g. Blood Test" />
+                                    </div>
+                                    <div class="input-group" style="grid-column: span 2;">
+                                        <label>Remarks</label>
+                                        <textarea name="remarks" placeholder="e.g. Rest for 3 days" rows="2" style="width: 100%; background: #1e293b; border: 1px solid #334155; color: white; padding: 0.5rem; border-radius: 8px;"></textarea>
+                                    </div>
+                                    <div class="input-group" style="grid-column: span 2;">
+                                        <button type="submit" style="background: #818cf8;">Publish Report</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else { <p>No patients in queue.</p> }
+</div>
+
+<script>
+    function toggleForm(id) {
+        const forms = document.querySelectorAll('.record-form');
+        forms.forEach(f => {
+            if(f.id !== id) f.style.display = 'none';
+        });
+        const target = document.getElementById(id);
+        target.style.display = target.style.display === 'none' ? 'block' : 'none';
+    }
+</script>
+
+<style>
+    .btn-sm {
+        padding: 0.4rem 0.8rem;
+        font-size: 0.85rem;
+    }
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+    }
+</style>

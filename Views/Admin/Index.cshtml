@@ -1,0 +1,16 @@
+@model Fronthend.Models.ClinicModel
+@{
+    ViewData["Title"] = "Admin - Clinic Info";
+    Layout = "_DashboardLayout";
+    ViewData["Role"] = "ADMIN";
+    ViewData["ActiveNav"] = "Clinic Info";
+}
+
+<div class="card">
+    <h3>@(string.IsNullOrEmpty(Model.Name) ? "Clinic" : Model.Name)</h3>
+    <div class="info-grid">
+        <div class="info-item"><span class="info-label">Address</span><span>@(Model.Address ?? "-")</span></div>
+        <div class="info-item"><span class="info-label">Contact</span><span>@(Model.ContactNumber ?? "-")</span></div>
+        <div class="info-item"><span class="info-label">Email</span><span>@(Model.Email ?? "-")</span></div>
+    </div>
+</div>

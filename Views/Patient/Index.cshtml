@@ -1,0 +1,123 @@
+@model Fronthend.Models.PatientDashboardModel
+@{
+    ViewData["Title"] = "Patient Dashboard";
+    Layout = "_DashboardLayout";
+    ViewData["Role"] = "PATIENT";
+    ViewData["ActiveNav"] = "Dashboard";
+}
+
+@if (!string.IsNullOrEmpty(Model.SuccessMessage))
+{
+    <div class="alert-success">@Model.SuccessMessage</div>
+}
+@if (!string.IsNullOrEmpty(Model.ErrorMessage))
+{
+    <div class="alert-error">@Model.ErrorMessage</div>
+}
+
+<div class="card" style="margin-bottom: 2rem;">
+    <h3>Book New Appointment</h3>
+    <form asp-action="BookAppointment" asp-controller="Patient" method="post" class="form-grid">
+        <div class="input-group">
+            <label>Date</label>
+            <input name="AppointmentDate" type="date" required min="@DateTime.Now.ToString("yyyy-MM-dd")" />
+        </div>
+        <div class="input-group">
+            <label>Time Slot</label>
+            <select name="TimeSlot" required style="width: 100%; background: #1e293b; border: 1px solid #334155; color: white; padding: 0.5rem; border-radius: 8px;">
+                <option value="">Select Slot</option>
+                @{
+                    var startTime = new TimeSpan(10, 0, 0);
+                    var endTime = new TimeSpan(12, 0, 0);
+                    while (startTime < endTime)
+                    {
+                        var slot = $"{startTime:hh\\:mm}-{(startTime.Add(TimeSpan.FromMinutes(15))):hh\\:mm}";
+                        <option value="@slot">@slot</option>
+                        startTime = startTime.Add(TimeSpan.FromMinutes(15));
+                    }
+                }
+            </select>
+        </div>
+        <div class="input-group" style="grid-column: span 2;">
+            <button type="submit">Book Now</button>
+        </div>
+    </form>
+</div>
+
+<div class="card" style="margin-bottom: 2rem;">
+    <h3>My Appointments</h3>
+    @if (Model.Appointments.Any())
+    {
+        <table>
+            <thead>
+                <tr><th>ID</th><th>Date</th><th>Doctor</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var a in Model.Appointments)
+                {
+                    <tr>
+                        <td>@a.Id</td>
+                        <td>@(a.AppointmentDate ?? "-")</td>
+                        <td>@(a.DoctorName ?? "-")</td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <span class="status-badge status-@(a.Status?.ToLower() ?? "")">@(a.Status ?? "-")</span>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else { <p>No appointments found.</p> }
+</div>
+
+<div class="card" style="margin-bottom: 2rem;">
+    <h3>My Prescriptions</h3>
+    @if (Model.Prescriptions.Any())
+    {
+        <table>
+            <thead>
+                <tr><th>Date</th><th>Medication</th><th>Dosage</th><th>Doctor</th><th>Notes</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var p in Model.Prescriptions)
+                {
+                    <tr>
+                        <td>@(p.DateIssued ?? "-")</td>
+                        <td>@(p.Medication ?? "-")</td>
+                        <td>@(p.Dosage ?? "-")</td>
+                        <td>@(p.DoctorName ?? "-")</td>
+                        <td style="font-size: 0.9rem; color: #94a3b8;">@(p.Notes ?? "-")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else { <p>No prescriptions found.</p> }
+</div>
+
+<div class="card">
+    <h3>My Medical Reports</h3>
+    @if (Model.Reports.Any())
+    {
+        <table>
+            <thead>
+                <tr><th>Date</th><th>Diagnosis</th><th>Rec. Test</th><th>Doctor</th><th>Remarks</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var r in Model.Reports)
+                {
+                    <tr>
+                        <td>@(r.Date ?? "-")</td>
+                        <td><strong style="color: #818cf8;">@(r.Diagnosis ?? "-")</strong></td>
+                        <td>@(r.TestRecommended ?? "-")</td>
+                        <td>@(r.DoctorName ?? "-")</td>
+                        <td style="font-size: 0.9rem; color: #94a3b8;">@(r.Remarks ?? "-")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    }
+    else { <p>No reports found.</p> }
+</div>
